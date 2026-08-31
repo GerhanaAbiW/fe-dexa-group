@@ -6,14 +6,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface UpdateProfileDto {
-  /** @minLength 3 */
-  name?: string;
+export type ProfileControllerUpdateBody = {
   email?: string;
+  name?: string;
   phoneNumber?: string;
-  photoUrl?: string;
-  /** @minLength 8 */
-  newPassword?: string;
-  /** Wajib jika newPassword dikirim */
-  currentPassword?: string;
-}
+  /** File PNG, JPG, atau JPEG; maksimal 5 MB */
+  photo?: Blob;
+};

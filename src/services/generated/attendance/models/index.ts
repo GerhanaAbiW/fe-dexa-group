@@ -6,13 +6,15 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './attendancePaginationMetaDto';
 export * from './attendanceResponseDto';
 export * from './attendanceResponseDtoType';
 export * from './attendanceSummaryItemDto';
 export * from './attendanceSummaryResponseDto';
 export * from './attendancesControllerGetSummaryParams';
+export * from './changePasswordDto';
 export * from './employeeResponseDto';
 export * from './loginDto';
 export * from './loginResponseDto';
+export * from './profileControllerUpdateBody';
 export * from './recordAttendanceDto';
-export * from './updateProfileDto';

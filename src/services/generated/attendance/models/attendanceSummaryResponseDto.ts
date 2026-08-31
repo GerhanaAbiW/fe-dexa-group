@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AttendanceSummaryItemDto } from './attendanceSummaryItemDto';
+import type { AttendancePaginationMetaDto } from './attendancePaginationMetaDto';
 
 export interface AttendanceSummaryResponseDto {
   from: string;
   to: string;
   items: AttendanceSummaryItemDto[];
+  pagination: AttendancePaginationMetaDto;
 }

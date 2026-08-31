@@ -24,17 +24,13 @@ export const profileControllerFindResponse = zod.object({
 })
 
 /**
- * @summary Ubah nama, email, foto, nomor handphone, atau password
+ * @summary Ubah email, nama, nomor handphone, atau unggah foto profil
  */
-export const profileControllerUpdateBodyNameMin = 3;export const profileControllerUpdateBodyNewPasswordMin = 8;
-
 export const profileControllerUpdateBody = zod.object({
-  "name": zod.string().min(profileControllerUpdateBodyNameMin).optional(),
   "email": zod.email().optional(),
+  "name": zod.string().optional(),
   "phoneNumber": zod.string().optional(),
-  "photoUrl": zod.string().optional(),
-  "newPassword": zod.string().min(profileControllerUpdateBodyNewPasswordMin).optional(),
-  "currentPassword": zod.string().optional().describe('Wajib jika newPassword dikirim')
+  "photo": zod.instanceof(File).optional().describe('File PNG, JPG, atau JPEG; maksimal 5 MB')
 })
 
 export const profileControllerUpdateResponse = zod.object({
@@ -48,4 +44,17 @@ export const profileControllerUpdateResponse = zod.object({
   "createdAt": zod.iso.datetime({}),
   "updatedAt": zod.iso.datetime({})
 })
+
+/**
+ * @summary Ganti password menggunakan password lama dan konfirmasi password baru
+ */
+export const profileControllerUpdatePasswordBodyOldPasswordMin = 8;export const profileControllerUpdatePasswordBodyNewPasswordMin = 8;export const profileControllerUpdatePasswordBodyConfirmPasswordMin = 8;
+
+export const profileControllerUpdatePasswordBody = zod.object({
+  "oldPassword": zod.string().min(profileControllerUpdatePasswordBodyOldPasswordMin),
+  "newPassword": zod.string().min(profileControllerUpdatePasswordBodyNewPasswordMin),
+  "confirmPassword": zod.string().min(profileControllerUpdatePasswordBodyConfirmPasswordMin)
+})
+
+export const profileControllerUpdatePasswordResponse = zod.any()
 

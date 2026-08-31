@@ -12,7 +12,7 @@ import { mapEmployeeProfile } from '../api/get-profile'
 import { ProfileCard } from '../components/profile-card'
 import { useProfile } from '../hooks/use-profile'
 import { updateProfileSchema } from '../schemas/user.schema'
-import { prepareProfilePhoto } from '../utils/profile-photo'
+import { prepareProfilePhoto, profilePhotoDataUrlToBlob } from '../utils/profile-photo'
 
 interface ProfileFormValues {
   name: string
@@ -23,7 +23,7 @@ interface ProfileFormValues {
 const PHOTO_ACCEPT = 'image/jpeg,image/png,.jpg,.jpeg,.png'
 
 export const ProfilePage = () => {
-  const { data: profile, error, isLoading, refetch } = useProfile()
+  const { data: profile, error, isLoading, isFetching, refetch } = useProfile()
   const [selectedPhoto, setSelectedPhoto] = useState('')
   const [photoError, setPhotoError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -72,7 +72,7 @@ export const ProfilePage = () => {
         name: values.name.trim(),
         email: values.email.trim().toLowerCase(),
         phoneNumber: values.phoneNumber.trim(),
-        ...(selectedPhoto ? { photoUrl: selectedPhoto } : {}),
+        ...(selectedPhoto ? { photo: profilePhotoDataUrlToBlob(selectedPhoto) } : {}),
       })
       const updatedProfile = mapEmployeeProfile(response)
       queryClient.setQueryData(['profile'], updatedProfile)
@@ -100,7 +100,7 @@ export const ProfilePage = () => {
   })
 
   if (isLoading) return <div className="p-14 text-center text-[#888]">Memuat profil...</div>
-  if (error || !profile) return <div className="rounded-[10px] bg-[#fff0ef] px-3.5 py-4 text-[13px] text-brand" role="alert">{getErrorMessage(error, 'Profil tidak dapat dimuat.')} <button className="ml-2 border-0 bg-transparent p-0 font-bold text-inherit underline" type="button" onClick={() => void refetch()}>Coba lagi</button></div>
+  if (error || !profile) return <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#fff0ef] px-3.5 py-4 text-[13px] text-brand" role="alert"><span>{getErrorMessage(error, 'Profil tidak dapat dimuat.')}</span><Button className="min-h-9 shrink-0 px-3 text-xs" type="button" variant="ghost" isLoading={isFetching} onClick={() => void refetch()}>Coba lagi</Button></div>
 
   return (
     <div className="flex flex-col gap-6">

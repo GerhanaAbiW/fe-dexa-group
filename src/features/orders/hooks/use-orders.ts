@@ -9,5 +9,6 @@ interface UseOrdersOptions {
 export const useOrders = (params?: AttendancesControllerGetSummaryParams, options?: UseOrdersOptions) => useQuery({
   queryKey: ['attendance-records', params ?? {}],
   queryFn: () => getOrders(params),
+  placeholderData: (previousData) => previousData,
   ...options,
 })

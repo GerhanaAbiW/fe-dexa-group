@@ -181,7 +181,7 @@ export const useAttendancesControllerCheckOut = <TError = unknown,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * @summary Summary absensi; default awal bulan sampai hari ini
+ * @summary Summary absensi dengan pagination; default awal bulan sampai hari ini
  */
 export const getAttendancesControllerGetSummaryUrl = (params?: AttendancesControllerGetSummaryParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -267,7 +267,7 @@ export function useAttendancesControllerGetSummary<TData = Awaited<ReturnType<ty
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Summary absensi; default awal bulan sampai hari ini
+ * @summary Summary absensi dengan pagination; default awal bulan sampai hari ini
  */
 
 export function useAttendancesControllerGetSummary<TData = Awaited<ReturnType<typeof attendancesControllerGetSummary>>, TError = unknown>(

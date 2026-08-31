@@ -1,5 +1,5 @@
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png'])
-const MAX_SOURCE_SIZE = 10 * 1024 * 1024
+const MAX_SOURCE_SIZE = 5 * 1024 * 1024
 const MAX_DIMENSION = 720
 
 const loadImage = (url: string): Promise<HTMLImageElement> => new Promise((resolve, reject) => {
@@ -31,4 +31,15 @@ export const prepareProfilePhoto = async (file: File): Promise<string> => {
   } finally {
     URL.revokeObjectURL(objectUrl)
   }
+}
+
+export const profilePhotoDataUrlToBlob = (dataUrl: string): Blob => {
+  const [metadata, encodedData] = dataUrl.split(',', 2)
+  const contentType = metadata.match(/^data:([^;]+);base64$/)?.[1]
+  if (!contentType || !encodedData) throw new Error('Foto profil tidak valid.')
+
+  const binary = atob(encodedData)
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
+  return new Blob([bytes], { type: contentType })
 }

@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarCheck2, Clock3, LogIn, LogOut, TrendingUp } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { Button } from '../../../components/ui/button'
 import { formatDate, formatDuration, formatTime, toLocalDateKey } from '../../../lib/utils'
 import { getErrorMessage } from '../../../types/api'
 import { useAuth } from '../../auth/hooks/use-auth'
@@ -19,11 +20,12 @@ export const DashboardPage = () => {
   const firstName = user?.name.split(' ')[0] ?? 'Karyawan'
   const today = toLocalDateKey(new Date())
   const monthStart = `${today.slice(0, 8)}01`
-  const { data = [], error, isLoading, refetch } = useOrders({ from: monthStart, to: today })
+  const { data, error, isLoading, isFetching, refetch } = useOrders({ from: monthStart, to: today, page: 1, limit: 100 })
+  const records = useMemo(() => data?.records ?? [], [data?.records])
 
   const dashboardData = useMemo(() => {
-    const attended = data.filter((record) => record.checkIn)
-    const completed = data.filter((record) => record.checkIn && record.checkOut)
+    const attended = records.filter((record) => record.checkIn)
+    const completed = records.filter((record) => record.checkIn && record.checkOut)
     const averageMinutes = attended.length
       ? Math.round(attended.reduce((total, record) => {
         const date = new Date(record.checkIn!)
@@ -36,10 +38,10 @@ export const DashboardPage = () => {
     ), 0)
 
     return {
-      todayRecord: data.find((record) => record.date === today),
-      latest: [...data].filter((record) => record.checkIn).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+      todayRecord: records.find((record) => record.date === today),
+      latest: [...records].filter((record) => record.checkIn).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
       stats: [
-        { label: 'Kehadiran bulan ini', value: `${attended.length} hari`, note: `${data.length} hari tercatat`, icon: CalendarCheck2, iconClass: 'bg-[#fff0ee] text-[#bc2c25]' },
+        { label: 'Kehadiran bulan ini', value: `${attended.length} hari`, note: `${records.length} hari tercatat`, icon: CalendarCheck2, iconClass: 'bg-[#fff0ee] text-[#bc2c25]' },
         {
           label: 'Rata-rata masuk',
           value: averageMinutes === null ? '—' : `${String(Math.floor(averageMinutes / 60)).padStart(2, '0')}:${String(averageMinutes % 60).padStart(2, '0')}`,
@@ -50,7 +52,7 @@ export const DashboardPage = () => {
         { label: 'Jam kerja', value: `${Math.floor(workedMinutes / 60)} jam`, note: `${completed.length} presensi selesai`, icon: TrendingUp, iconClass: 'bg-[#ebf8f1] text-[#28875c]' },
       ],
     }
-  }, [data, today])
+  }, [records, today])
 
   const { todayRecord, latest, stats } = dashboardData
 
@@ -61,7 +63,7 @@ export const DashboardPage = () => {
         <div className="absolute right-20 hidden size-[90px] rotate-8 place-items-center rounded-[25px] border border-white/15 bg-white/10 sm:grid"><CalendarCheck2 size={38} /></div>
       </header>
 
-      {error ? <div className="rounded-[10px] bg-[#fff0ef] px-3.5 py-3 text-[13px] text-brand" role="alert">{getErrorMessage(error)} <button className="ml-2 border-0 bg-transparent p-0 font-bold text-inherit underline" type="button" onClick={() => void refetch()}>Coba lagi</button></div> : null}
+      {error ? <div className="flex items-center justify-between gap-3 rounded-[10px] bg-[#fff0ef] px-3.5 py-3 text-[13px] text-brand" role="alert"><span>{getErrorMessage(error)}</span><Button className="min-h-9 shrink-0 px-3 text-xs" type="button" variant="ghost" isLoading={isFetching} onClick={() => void refetch()}>Coba lagi</Button></div> : null}
 
       <section className="grid grid-cols-1 gap-[18px] lg:grid-cols-3" aria-busy={isLoading}>
         {stats.map(({ label, value, note, icon: Icon, iconClass }) => <article className="flex min-h-[98px] items-center gap-4 rounded-2xl border border-[#ebebee] bg-white p-[22px] shadow-[0_8px_25px_rgba(31,32,36,.035)] lg:min-h-[120px]" key={label}><div className={`grid size-[46px] shrink-0 place-items-center rounded-[13px] ${iconClass}`}><Icon size={22} /></div><div className="flex flex-col"><span className="text-[11px] text-[#93959c]">{label}</span><strong className="font-display my-1 text-[21px] text-[#2c2d32]">{isLoading ? '...' : value}</strong><small className="text-[10px] text-[#6f9882]">{isLoading ? 'Memuat dari server' : note}</small></div></article>)}

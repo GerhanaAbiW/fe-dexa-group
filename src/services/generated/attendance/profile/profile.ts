@@ -25,8 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ChangePasswordDto,
   EmployeeResponseDto,
-  UpdateProfileDto
+  ProfileControllerUpdateBody
 } from '.././models';
 
 import { attendanceApiFetch } from '../../../../lib/openapi-fetch';
@@ -136,7 +137,7 @@ export function useProfileControllerFind<TData = Awaited<ReturnType<typeof profi
 
 
 /**
- * @summary Ubah nama, email, foto, nomor handphone, atau password
+ * @summary Ubah email, nama, nomor handphone, atau unggah foto profil
  */
 export const getProfileControllerUpdateUrl = () => {
 
@@ -146,15 +147,28 @@ export const getProfileControllerUpdateUrl = () => {
   return `/api/v1/profile`
 }
 
-export const profileControllerUpdate = async (updateProfileDto: UpdateProfileDto, options?: RequestInit): Promise<EmployeeResponseDto> => {
-  
+export const profileControllerUpdate = async (profileControllerUpdateBody: ProfileControllerUpdateBody, options?: RequestInit): Promise<EmployeeResponseDto> => {
+    const formData = new FormData();
+if(profileControllerUpdateBody.email !== undefined) {
+ formData.append(`email`, profileControllerUpdateBody.email)
+ }
+if(profileControllerUpdateBody.name !== undefined) {
+ formData.append(`name`, profileControllerUpdateBody.name)
+ }
+if(profileControllerUpdateBody.phoneNumber !== undefined) {
+ formData.append(`phoneNumber`, profileControllerUpdateBody.phoneNumber)
+ }
+if(profileControllerUpdateBody.photo !== undefined) {
+ formData.append(`photo`, profileControllerUpdateBody.photo)
+ }
+
   return attendanceApiFetch<EmployeeResponseDto>(getProfileControllerUpdateUrl(),
   {      
     ...options,
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      updateProfileDto,)
+    method: 'PATCH'
+    ,
+    body: 
+      formData,
   }
 );}
 
@@ -162,8 +176,8 @@ export const profileControllerUpdate = async (updateProfileDto: UpdateProfileDto
 
 
 export const getProfileControllerUpdateMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: UpdateProfileDto}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: UpdateProfileDto}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext> => {
 
 const mutationKey = ['profileControllerUpdate'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -175,7 +189,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerUpdate>>, {data: UpdateProfileDto}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerUpdate>>, {data: ProfileControllerUpdateBody}> = (props) => {
           const {data} = props ?? {};
 
           return  profileControllerUpdate(data,requestOptions)
@@ -187,22 +201,93 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ProfileControllerUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpdate>>>
-    export type ProfileControllerUpdateMutationBody = UpdateProfileDto
+    export type ProfileControllerUpdateMutationBody = ProfileControllerUpdateBody
     export type ProfileControllerUpdateMutationError = unknown
 
     /**
- * @summary Ubah nama, email, foto, nomor handphone, atau password
+ * @summary Ubah email, nama, nomor handphone, atau unggah foto profil
  */
 export const useProfileControllerUpdate = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: UpdateProfileDto}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: ProfileControllerUpdateBody}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof profileControllerUpdate>>,
         TError,
-        {data: UpdateProfileDto},
+        {data: ProfileControllerUpdateBody},
         TContext
       > => {
 
       const mutationOptions = getProfileControllerUpdateMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * @summary Ganti password menggunakan password lama dan konfirmasi password baru
+ */
+export const getProfileControllerUpdatePasswordUrl = () => {
+
+
+  
+
+  return `/api/v1/profile/password`
+}
+
+export const profileControllerUpdatePassword = async (changePasswordDto: ChangePasswordDto, options?: RequestInit): Promise<unknown> => {
+  
+  return attendanceApiFetch<unknown>(getProfileControllerUpdatePasswordUrl(),
+  {      
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      changePasswordDto,)
+  }
+);}
+
+
+
+
+export const getProfileControllerUpdatePasswordMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdatePassword>>, TError,{data: ChangePasswordDto}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdatePassword>>, TError,{data: ChangePasswordDto}, TContext> => {
+
+const mutationKey = ['profileControllerUpdatePassword'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof profileControllerUpdatePassword>>, {data: ChangePasswordDto}> = (props) => {
+          const {data} = props ?? {};
+
+          return  profileControllerUpdatePassword(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProfileControllerUpdatePasswordMutationResult = NonNullable<Awaited<ReturnType<typeof profileControllerUpdatePassword>>>
+    export type ProfileControllerUpdatePasswordMutationBody = ChangePasswordDto
+    export type ProfileControllerUpdatePasswordMutationError = unknown
+
+    /**
+ * @summary Ganti password menggunakan password lama dan konfirmasi password baru
+ */
+export const useProfileControllerUpdatePassword = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdatePassword>>, TError,{data: ChangePasswordDto}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof profileControllerUpdatePassword>>,
+        TError,
+        {data: ChangePasswordDto},
+        TContext
+      > => {
+
+      const mutationOptions = getProfileControllerUpdatePasswordMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

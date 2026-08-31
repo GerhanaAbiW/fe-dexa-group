@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
-import { profileControllerUpdate } from '../../../services/generated/attendance/profile/profile'
+import { profileControllerUpdatePassword } from '../../../services/generated/attendance/profile/profile'
 import { getErrorMessage } from '../../../types/api'
 import { changePasswordSchema } from '../schemas/user.schema'
 
@@ -27,9 +27,10 @@ export const ChangePasswordPage = () => {
     setSaved(false)
     setServerError('')
     try {
-      await profileControllerUpdate({
-        currentPassword: values.currentPassword,
+      await profileControllerUpdatePassword({
+        oldPassword: values.currentPassword,
         newPassword: values.newPassword,
+        confirmPassword: values.confirmPassword,
       })
       reset()
       setSaved(true)

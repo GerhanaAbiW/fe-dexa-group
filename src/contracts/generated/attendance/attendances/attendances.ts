@@ -33,11 +33,16 @@ export const attendancesControllerCheckOutBody = zod.object({
 })
 
 /**
- * @summary Summary absensi; default awal bulan sampai hari ini
+ * @summary Summary absensi dengan pagination; default awal bulan sampai hari ini
  */
+export const attendancesControllerGetSummaryQueryPageDefault = 1;export const attendancesControllerGetSummaryQueryLimitDefault = 10;
+export const attendancesControllerGetSummaryQueryLimitMax = 100;
+
 export const attendancesControllerGetSummaryQueryParams = zod.object({
   "from": zod.string().optional().describe('Default: awal bulan berjalan'),
-  "to": zod.string().optional().describe('Default: hari ini')
+  "to": zod.string().optional().describe('Default: hari ini'),
+  "page": zod.number().min(1).default(attendancesControllerGetSummaryQueryPageDefault),
+  "limit": zod.number().min(1).max(attendancesControllerGetSummaryQueryLimitMax).default(attendancesControllerGetSummaryQueryLimitDefault)
 })
 
 export const attendancesControllerGetSummaryResponse = zod.object({
@@ -47,6 +52,14 @@ export const attendancesControllerGetSummaryResponse = zod.object({
   "date": zod.iso.date(),
   "checkIn": zod.iso.datetime({}).nullable(),
   "checkOut": zod.iso.datetime({}).nullable()
-}))
+})),
+  "pagination": zod.object({
+  "page": zod.number(),
+  "limit": zod.number(),
+  "total": zod.number(),
+  "totalPages": zod.number(),
+  "hasNextPage": zod.boolean(),
+  "hasPreviousPage": zod.boolean()
+})
 })
 

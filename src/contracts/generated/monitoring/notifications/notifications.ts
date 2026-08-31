@@ -18,7 +18,9 @@ export const notificationsControllerListResponseItem = zod.object({
   "employeeId": zod.uuid().nullable(),
   "title": zod.string(),
   "message": zod.string(),
-  "data": zod.record(zod.string(), zod.any()).nullable(),
+  "data": zod.object({
+
+}).nullable(),
   "readAt": zod.iso.datetime({}).nullable(),
   "createdAt": zod.iso.datetime({})
 })
@@ -34,7 +36,9 @@ export const notificationsControllerMarkReadResponse = zod.object({
   "employeeId": zod.uuid().nullable(),
   "title": zod.string(),
   "message": zod.string(),
-  "data": zod.record(zod.string(), zod.any()).nullable(),
+  "data": zod.object({
+
+}).nullable(),
   "readAt": zod.iso.datetime({}).nullable(),
   "createdAt": zod.iso.datetime({})
 })
