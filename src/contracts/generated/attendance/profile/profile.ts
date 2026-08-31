@@ -24,11 +24,13 @@ export const profileControllerFindResponse = zod.object({
 })
 
 /**
- * @summary Ubah foto, nomor handphone, atau password
+ * @summary Ubah nama, email, foto, nomor handphone, atau password
  */
-export const profileControllerUpdateBodyNewPasswordMin = 8;
+export const profileControllerUpdateBodyNameMin = 3;export const profileControllerUpdateBodyNewPasswordMin = 8;
 
 export const profileControllerUpdateBody = zod.object({
+  "name": zod.string().min(profileControllerUpdateBodyNameMin).optional(),
+  "email": zod.email().optional(),
   "phoneNumber": zod.string().optional(),
   "photoUrl": zod.string().optional(),
   "newPassword": zod.string().min(profileControllerUpdateBodyNewPasswordMin).optional(),

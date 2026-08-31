@@ -1,4 +1,4 @@
-import { CalendarCheck2, ChartNoAxesColumnIncreasing, LayoutDashboard, LogOut, UserRound, X } from 'lucide-react'
+import { CalendarCheck2, ChartNoAxesColumnIncreasing, LayoutDashboard, LockKeyhole, LogOut, UserRound, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import dexaGroupImage from '../../assets/dexa-group.jpg'
 import { useAuth } from '../../features/auth/hooks/use-auth'
@@ -11,6 +11,7 @@ interface SidebarProps {
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/profile', label: 'Profil Karyawan', icon: UserRound },
+  { to: '/change-password', label: 'Ganti Password', icon: LockKeyhole },
   { to: '/attendance', label: 'Absen', icon: CalendarCheck2 },
   { to: '/summary', label: 'Summary Absen', icon: ChartNoAxesColumnIncreasing },
 ]

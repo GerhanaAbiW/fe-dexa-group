@@ -1,10 +1,11 @@
-import { CalendarDays, Download, Search } from 'lucide-react'
+import { CalendarDays, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
 import { formatDate, formatDuration, formatTime, toLocalDateKey } from '../../../lib/utils'
 import { getErrorMessage } from '../../../types/api'
 import { useOrders } from '../hooks/use-orders'
+import type { AttendanceStatus } from '../types/order.types'
 
 const statusMeta = {
   present: { label: 'Hadir', className: 'bg-[#eaf7f0] text-[#28764f]' },
@@ -15,12 +16,15 @@ const statusMeta = {
 export const SummaryPage = () => {
   const today = toLocalDateKey(new Date())
   const monthStart = `${today.slice(0, 8)}01`
-  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<'all' | AttendanceStatus>('all')
   const [from, setFrom] = useState(monthStart)
   const [to, setTo] = useState(today)
   const [period, setPeriod] = useState({ from: monthStart, to: today })
-  const { data = [], error, isLoading, refetch } = useOrders(period)
-  const filtered = useMemo(() => data.filter((record) => formatDate(record.date).toLowerCase().includes(query.toLowerCase())), [data, query])
+  const { data = [], error, isLoading, refetch } = useOrders(period, { refetchOnMount: 'always' })
+  const filtered = useMemo(
+    () => status === 'all' ? data : data.filter((record) => record.status === status),
+    [data, status],
+  )
 
   const downloadReport = () => {
     const escape = (value: string) => `"${value.replaceAll('"', '""')}"`
@@ -46,7 +50,15 @@ export const SummaryPage = () => {
       {error ? <div className="rounded-[10px] bg-[#fff0ef] px-3.5 py-3 text-[13px] text-brand" role="alert">{getErrorMessage(error)} <button className="ml-2 border-0 bg-transparent p-0 font-bold text-inherit underline" type="button" onClick={() => void refetch()}>Coba lagi</button></div> : null}
       <section className="overflow-hidden rounded-[17px] border border-[#e9eaed] bg-white shadow-[0_9px_28px_rgba(31,32,36,.035)]">
         <form className="grid grid-cols-1 items-end gap-3 border-b border-[#ececef] p-[22px] sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]" onSubmit={(event) => { event.preventDefault(); setPeriod({ from, to }) }}>
-          <Input className="sm:col-span-2 lg:col-span-1" label="Cari tanggal" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari riwayat..." leadingIcon={<Search size={18} />} />
+          <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold text-[#3d3e44]">
+            Status kehadiran
+            <select className="field h-[50px] w-full" value={status} onChange={(event) => setStatus(event.target.value as 'all' | AttendanceStatus)}>
+              <option value="all">Semua status</option>
+              <option value="present">Hadir</option>
+              <option value="late">Terlambat</option>
+              <option value="absent">Tidak hadir</option>
+            </select>
+          </label>
           <Input label="Dari tanggal" type="date" value={from} max={to} onChange={(event) => setFrom(event.target.value)} leadingIcon={<CalendarDays size={18} />} />
           <Input label="Sampai tanggal" type="date" value={to} min={from} max={today} onChange={(event) => setTo(event.target.value)} leadingIcon={<CalendarDays size={18} />} />
           <Button className="min-h-[50px]" type="submit" isLoading={isLoading}>Terapkan</Button>

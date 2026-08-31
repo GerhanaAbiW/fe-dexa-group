@@ -9,7 +9,7 @@ const TOKEN_KEY = 'dexa_access_token'
 
 const getStoredSession = (): AuthSession | null => {
   try {
-    const stored = localStorage.getItem(SESSION_KEY)
+    const stored = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY)
     return stored ? JSON.parse(stored) as AuthSession : null
   } catch {
     return null
@@ -21,9 +21,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const saveSession = useCallback((nextSession: AuthSession, persist: boolean) => {
     setSession(nextSession)
-    localStorage.setItem(TOKEN_KEY, nextSession.accessToken)
-    if (persist) localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
-    else localStorage.removeItem(SESSION_KEY)
+    const storage = persist ? localStorage : sessionStorage
+    const otherStorage = persist ? sessionStorage : localStorage
+    otherStorage.removeItem(SESSION_KEY)
+    otherStorage.removeItem(TOKEN_KEY)
+    storage.setItem(SESSION_KEY, JSON.stringify(nextSession))
+    storage.setItem(TOKEN_KEY, nextSession.accessToken)
   }, [])
 
   const login = useCallback(async (payload: LoginPayload) => {
@@ -40,6 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setSession(null)
     localStorage.removeItem(SESSION_KEY)
     localStorage.removeItem(TOKEN_KEY)
+    sessionStorage.removeItem(SESSION_KEY)
+    sessionStorage.removeItem(TOKEN_KEY)
   }, [])
 
   const updateUser = useCallback((user: AuthUser) => {
@@ -47,6 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (!current) return current
       const nextSession = { ...current, user }
       if (localStorage.getItem(SESSION_KEY)) localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
+      if (sessionStorage.getItem(SESSION_KEY)) sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextSession))
       return nextSession
     })
   }, [])

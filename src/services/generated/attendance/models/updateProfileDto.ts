@@ -7,6 +7,9 @@
  */
 
 export interface UpdateProfileDto {
+  /** @minLength 3 */
+  name?: string;
+  email?: string;
   phoneNumber?: string;
   photoUrl?: string;
   /** @minLength 8 */

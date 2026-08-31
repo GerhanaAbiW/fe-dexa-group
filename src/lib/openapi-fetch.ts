@@ -25,7 +25,9 @@ export const configureOpenApiClients = (config: OpenApiClientConfig): void => {
 
 const getAccessToken = (): string | null => {
   try {
-    return globalThis.localStorage?.getItem('dexa_access_token') ?? null
+    return globalThis.localStorage?.getItem('dexa_access_token')
+      ?? globalThis.sessionStorage?.getItem('dexa_access_token')
+      ?? null
   } catch {
     return null
   }

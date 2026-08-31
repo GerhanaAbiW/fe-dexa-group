@@ -136,7 +136,7 @@ export function useProfileControllerFind<TData = Awaited<ReturnType<typeof profi
 
 
 /**
- * @summary Ubah foto, nomor handphone, atau password
+ * @summary Ubah nama, email, foto, nomor handphone, atau password
  */
 export const getProfileControllerUpdateUrl = () => {
 
@@ -191,7 +191,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type ProfileControllerUpdateMutationError = unknown
 
     /**
- * @summary Ubah foto, nomor handphone, atau password
+ * @summary Ubah nama, email, foto, nomor handphone, atau password
  */
 export const useProfileControllerUpdate = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof profileControllerUpdate>>, TError,{data: UpdateProfileDto}, TContext>, request?: SecondParameter<typeof attendanceApiFetch>}

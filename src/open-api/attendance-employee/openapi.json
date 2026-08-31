@@ -113,7 +113,7 @@
             "bearer": []
           }
         ],
-        "summary": "Ubah foto, nomor handphone, atau password",
+        "summary": "Ubah nama, email, foto, nomor handphone, atau password",
         "tags": [
           "profile"
         ]
@@ -397,6 +397,16 @@
       "UpdateProfileDto": {
         "type": "object",
         "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "example": "Budi Santoso"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "employee@dexagroup.com"
+          },
           "phoneNumber": {
             "type": "string",
             "example": "081234567890"
